@@ -26,6 +26,8 @@ def main():
         # Fill background black
         screen.fill("black")
 
+        player.update(dt)
+
         # Draw player
         player.draw(screen)
 
