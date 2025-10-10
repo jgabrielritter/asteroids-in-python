@@ -13,28 +13,37 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
 
-    # Create the player in the center of the screen
+    # --- Create groups ---
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+
+    # --- Set groups as containers for Player ---
+    Player.containers = (updatable, drawable)
+
+    # --- Create player instance ---
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
 
-    # Game loop
+    # --- Game loop ---
     while True:
-        # Check for quit events
+        # --- Handle events ---
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
 
-        # Fill background black
+        # --- Fill background ---
         screen.fill("black")
 
-        player.update(dt)
+        # --- Update all updatables ---
+        updatable.update(dt)
 
-        # Draw player
-        player.draw(screen)
+        # --- Draw all drawables ---
+        for obj in drawable:
+            obj.draw(screen)
 
-        # Refresh display
+        # --- Refresh display ---
         pygame.display.flip()
 
-        # Maintain 60 FPS
+        # --- Maintain 60 FPS ---
         dt = clock.tick(60) / 1000
 
 
