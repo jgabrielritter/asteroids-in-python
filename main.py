@@ -1,5 +1,7 @@
 from constants import *
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 import pygame
 
 
@@ -13,19 +15,23 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
 
-    # --- Create groups ---
+    # --- Create sprite groups ---
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
 
-    # --- Set groups as containers for Player ---
+    # --- Assign containers to classes ---
     Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = updatable  # Only updated, not drawn directly
 
-    # --- Create player instance ---
+    # --- Create objects ---
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    asteroid_field = AsteroidField()
 
     # --- Game loop ---
     while True:
-        # --- Handle events ---
+        # --- Event handling ---
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
@@ -33,10 +39,10 @@ def main():
         # --- Fill background ---
         screen.fill("black")
 
-        # --- Update all updatables ---
+        # --- Update objects ---
         updatable.update(dt)
 
-        # --- Draw all drawables ---
+        # --- Draw objects ---
         for obj in drawable:
             obj.draw(screen)
 
