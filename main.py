@@ -1,57 +1,50 @@
+import pygame
+import sys
 from constants import *
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
-import pygame
 
+pygame.init()
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+clock = pygame.time.Clock()
 
-def main():
-    pygame.init()
-    print("Starting Asteroids!")
-    print(f"Screen width: {SCREEN_WIDTH}")
-    print(f"Screen height: {SCREEN_HEIGHT}")
+# Create sprite groups
+updatable = pygame.sprite.Group()
+drawable = pygame.sprite.Group()
+asteroids = pygame.sprite.Group()
 
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-    clock = pygame.time.Clock()
-    dt = 0
+# Assign containers
+Player.containers = (updatable, drawable)
+Asteroid.containers = (asteroids, updatable, drawable)
+AsteroidField.containers = updatable
 
-    # --- Create sprite groups ---
-    updatable = pygame.sprite.Group()
-    drawable = pygame.sprite.Group()
-    asteroids = pygame.sprite.Group()
+# Create player and asteroid field
+player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+asteroid_field = AsteroidField()
 
-    # --- Assign containers to classes ---
-    Player.containers = (updatable, drawable)
-    Asteroid.containers = (asteroids, updatable, drawable)
-    AsteroidField.containers = updatable  # Only updated, not drawn directly
+# Game loop
+while True:
+    dt = clock.tick(60) / 1000  # Time delta in seconds
 
-    # --- Create objects ---
-    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
-    asteroid_field = AsteroidField()
+    # Event handling
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
 
-    # --- Game loop ---
-    while True:
-        # --- Event handling ---
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                return
+    # Update game objects
+    updatable.update(dt)
 
-        # --- Fill background ---
-        screen.fill("black")
+    # Check collisions between player and asteroids
+    for asteroid in asteroids:
+        if player.collides_with(asteroid):
+            print("Game over!")
+            pygame.quit()
+            sys.exit()
 
-        # --- Update objects ---
-        updatable.update(dt)
-
-        # --- Draw objects ---
-        for obj in drawable:
-            obj.draw(screen)
-
-        # --- Refresh display ---
-        pygame.display.flip()
-
-        # --- Maintain 60 FPS ---
-        dt = clock.tick(60) / 1000
-
-
-if __name__ == "__main__":
-    main()
+    # Draw everything
+    screen.fill("black")
+    for obj in drawable:
+        obj.draw(screen)
+    pygame.display.flip()
